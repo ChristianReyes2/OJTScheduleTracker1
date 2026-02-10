@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OJT Daily Time Log</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+    
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            padding: 40px;
+            color: #1f2937;
+        }
+    
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+    
+        form {
+            background: #ffffff;
+            max-width: 680px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+    
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 18px;
+            margin-bottom: 6px;
+        }
+    
+        input, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+    
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af;
+        }
+    
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+    
+        textarea {
+            resize: none;
+            height: 80px;
+        }
+    
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            background: #4f46e5;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+    
+        button:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+        }
+    
+        table {
+            margin-top: 40px;
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+    
+        th {
+            background: #f9fafb;
+            padding: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    
+        td {
+            padding: 12px;
+            font-size: 14px;
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+        }
+    
+        tr:hover {
+            background: #f9fafb;
+        }
+    
+        @media (max-width: 700px) {
+            body {
+                padding: 20px;
+            }
+        }
+    </style>
+       
+</head>
+<body>
+
+<h2>OJT Daily Time Log</h2>
+
+<form id="timeLogForm">
+    <label>Name:</label>
+    <input type="text" id="name" required>
+
+    <label>Date:</label>
+    <input type="date" id="date" required>
+
+    <label>Time In:</label>
+    <input type="time" id="timeIn" required>
+
+    <label>Time Out:</label>
+    <input type="time" id="timeOut" required>
+
+
+    <label>Remarks:</label>
+    <textarea id="remarks"></textarea>
+
+    <button type="submit">Add Record</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Date</th>
+            <th>Time In</th>
+            <th>Time Out</th>
+            <th>Overtime (hrs)</th>
+            <th>Total Hours</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody id="logTable"></tbody>
+</table>
+
+<script>
+    document.getElementById("timeLogForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        let name = document.getElementById("name").value;
+        let date = document.getElementById("date").value;
+        let timeIn = document.getElementById("timeIn").value;
+        let timeOut = document.getElementById("timeOut").value;
+        let remarks = document.getElementById("remarks").value;
+
+        // Fixed schedule
+        let workStart = new Date(`1970-01-01T08:00:00`);
+        let workEnd = new Date(`1970-01-01T17:00:00`);
+
+        let actualIn = new Date(`1970-01-01T${timeIn}:00`);
+        let actualOut = new Date(`1970-01-01T${timeOut}:00`);
+
+        if (actualOut <= actualIn) {
+            alert("Time Out must be later than Time In");
+            return;
+        }
+
+        // Regular working hours (max 9 hours)
+        let regularEnd = actualOut > workEnd ? workEnd : actualOut;
+        let regularHours = (regularEnd - actualIn) / (1000 * 60 * 60);
+        if (regularHours < 0) regularHours = 0;
+
+        // Automatic overtime
+        let overtimeHours = 0;
+        if (actualOut > workEnd) {
+            overtimeHours = (actualOut - workEnd) / (1000 * 60 * 60);
+        }
+
+        let totalHours = regularHours + overtimeHours;
+
+        let table = document.getElementById("logTable");
+        let row = table.insertRow();
+
+        row.innerHTML = `
+            <td>${name}</td>
+            <td>${date}</td>
+            <td>${timeIn}</td>
+            <td>${timeOut}</td>
+            <td>${overtimeHours.toFixed(2)}</td>
+            <td>${totalHours.toFixed(2)}</td>
+            <td>${remarks}</td>
+        `;
+
+        document.getElementById("timeLogForm").reset();
+    });
+</script>
+
+
+</body>
+</html>
